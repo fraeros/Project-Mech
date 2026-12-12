@@ -5,7 +5,7 @@
   "url": "https://github.com/fraeros/project-mech/raw/main/apk/ProjectMech.apk"
  },
  "files": {
-  "index.html": "2d91f7ec4b52788bc5ed2cd00d91ee1f8385d503",
+  "index.html": "552b88f0bca25a07ae2df82202af235a262aa35e",
   "iris.json": "f3d3e7f7d930fc3ae15b0c946ab55e8619e6a94b",
   "lib/GLTFLoader.js": "bb74c52af09f4c11a8afbfb071558e76c8521110",
   "lib/chakra-petch-latin-400-normal.woff2": "2d40e0a7b1162c1a3bbb5dd80453a1353d86ae04",
@@ -55,10 +55,10 @@
   "tex/sky_storm.png": "f9e66b11bc40167400d26cd167937a64e784625e",
   "tex/wall_under.png": "240083816f3fe940c95be92efe48a01ae5d19cb9",
   "updater.js": "12b8fe31de317fa7d6b1223002da73be7c98b993",
-  "version.json": "f773071546325c38d68ad0def87d0747cd970806"
+  "version.json": "4ebaf6bbd83fae9c101c829ba59dda6176e096b0"
  },
  "minApk": 2,
- "name": "0.2",
- "note": "",
- "v": 1
+ "name": "0.2.1",
+ "note": "Lingua inglese, pezzi riparati.",
+ "v": 2
 }
