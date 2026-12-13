@@ -5,7 +5,7 @@
   "url": "https://github.com/fraeros/project-mech/raw/main/apk/ProjectMech.apk"
  },
  "files": {
-  "index.html": "fd5fbcd40d168004aad81900446c26b5b1c50935",
+  "index.html": "b7adfbe7cc0ed7d17b824f14ebd0c42f13c74bf9",
   "iris.json": "f3d3e7f7d930fc3ae15b0c946ab55e8619e6a94b",
   "lib/GLTFLoader.js": "bb74c52af09f4c11a8afbfb071558e76c8521110",
   "lib/chakra-petch-latin-400-normal.woff2": "2d40e0a7b1162c1a3bbb5dd80453a1353d86ae04",
@@ -55,10 +55,10 @@
   "tex/sky_storm.png": "f9e66b11bc40167400d26cd167937a64e784625e",
   "tex/wall_under.png": "240083816f3fe940c95be92efe48a01ae5d19cb9",
   "updater.js": "12b8fe31de317fa7d6b1223002da73be7c98b993",
-  "version.json": "fc1848888323ae3cc216c27c8e4f3e4ee26e9268"
+  "version.json": "f47765eff3463c81af5be4559d86982fb55face4"
  },
  "minApk": 2,
- "name": "0.2.2",
- "note": "Pezzi staccati riparati (testa HD-H2 e altri 40 modelli).",
- "v": 3
+ "name": "0.2.3",
+ "note": "Testa HD-MANTIDE e antenne sistemate.",
+ "v": 4
 }
