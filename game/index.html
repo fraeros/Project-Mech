@@ -1134,7 +1134,7 @@ const CM={
  for(const [c,id,pr] of[['head','H1',3000],['core','C1',5000],['arms','A1',4000],['legs','L1',5000],['boost','B1',3000],['gen','G1',3000],['fcs','F1',2000],['rad','R1',2000],['arm','W1',4000],['back','S1',4000],['blade','K1',3000]]){const q=PARTS[c].find(p=>p.id===id);if(q&&!q.price)q.price=pr}
  PX('rad','R4',{id:'R9',name:'RD-NEVE',price:26000,w:220,cool:22,cap:140,d:'Radiatore ad alta capacità: raffredda in fretta anche dopo l\'overboost.'});}
 // ---------- nuovi prototipi del mercato nero ----------
-{const PX=(cat,base,o)=>{const b=PARTS[cat].find(p=>p.id===base);if(b)PARTS[cat].push(Object.assign({},b,o,{base}))};
+{const PX=(cat,base,o)=>{const b=PARTS[cat].find(p=>p.id===base);if(b)PARTS[cat].push(Object.assign({},b,o,{base:b.base||base}))};
  PX('arm','W23',{id:'W55',name:'PX-FOLGORE',price:54000,w:340,dmg:140,rate:.45,en:180,stun:.8,bm:1,d:"Prototipo: fucile EMP potenziato, ogni colpo paralizza quasi un secondo."});
  PX('arm','W24',{id:'W56',name:'PX-INFERNO',price:51000,w:470,dmg:160,ammo:48,splash:9,burn:110,burnT:6,bm:1,d:"Prototipo: lanciagranate incendiario, fiamme più larghe e più calde per 6 s."});
  PX('arm','W28',{id:'W57',name:'PX-TRIDENTE',price:49000,w:460,dmg:100,pel:5,rate:.85,ammo:90,bm:1,d:"Prototipo: fucile a pallettoni pesante con 5 proiettili grossi."});
@@ -1151,6 +1151,8 @@ const CM={
  PX('gen','G12',{id:'G13',name:'PX-STELLA',price:60000,w:620,en:3800,rec:820,heat:8,bm:1,d:"Prototipo: generatore a fusione stabilizzato, ricarica altissima e scalda la metà."});
  PX('fcs','F7',{id:'F13',name:'PX-ORACOLO',price:50000,w:95,rng:1,lock:.4,multi:8,bm:1,d:"Prototipo: aggancia fino a 8 bersagli senza perdere portata."});
  PX('rad','R8',{id:'R10',name:'PX-GELO',price:52000,w:300,cool:40,cap:170,en:25,bm:1,d:"Prototipo: radiatore criogenico, raffredda più di tutti e consuma meno."});}
+// i pezzi derivati da un altro pezzo derivato usano il modello del pezzo originale
+for(const k in PARTS){if(k==='back2')continue;for(const p of PARTS[k]){let g=0;while(p.base&&g++<6){const q=PARTS[k].find(x=>x.id===p.base);if(q&&q.base&&q.base!==p.base)p.base=q.base;else break}}}
 // ---------- missioni extra sulle mappe nuove (facoltative: non servono per avanzare di capitolo) ----------
 Object.assign(CM,{
  c1s:{opt:1,name:'Muro di sabbia',client:'Morrow Industriale',pay:14000,theme:'sand',obj:'kill',
@@ -1817,8 +1819,70 @@ function matFor(n,pal){const k=n+'|'+pal.a+'|'+pal.b+'|'+pal.c+'|'+(pal.w||0)+'|
  if(n==='glow'||n==='propl')return MC[k]=ps1(new THREE.MeshBasicMaterial({map}));
  const col={armor:pal.a,frame:pal.b,accent:pal.c,dark:0x5a5c60,metal:0xb4b8bc,prop:pal.a,propm:0xb8b8b8,propc:0xffffff}[n];
  const mt2=Lm({map,color:col===undefined?0xffffff:col});let mt=pal.w&&(n==='armor'||n==='frame'||n==='accent')?ps1w(mt2,pal.w):mt2;if(SHN[n]&&!LITE())mt=shine(mt,SHN[n],n==='armor'?pal.liv:0,pal);return MC[k]=mt}
-function P3(name,pal){if(MODF[name])return MODF[name](pal);const src=MOD[name];if(!src)return new THREE.Group();const o=src.clone();o.position.set(0,0,0);o.rotation.set(0,0,0);
+function P3(name,pal){const o=P30(name,pal);const px=PXC&&PXC[name.split('_').pop()];if(px)try{pxDecor(o,name.split('_')[0],px,pal)}catch(e){console.warn(e)}return o}
+function P30(name,pal){if(MODF[name])return MODF[name](pal);const src=MOD[name];if(!src)return new THREE.Group();const o=src.clone();o.position.set(0,0,0);o.rotation.set(0,0,0);
  o.traverse(m=>{if(m.isMesh)m.material=matFor(m.material.name,pal)});return o}
+// ---------- modelli dei prototipi: partono dal pezzo base e ci aggiungono corazze, alette, anelli di raffreddamento
+// e linee luminose viola (oro per i pezzi NG+). Ogni aggiunta è appoggiata sulla superficie con un raggio, così non resta staccata.
+let PXC=null;const PXMC={};
+function pxMap(c){const m={};for(const k in c){const p=c[k];if(p&&p.base&&(p.bm||p.ng))m[p.base]=p}return m}
+function pxDecor(o,kind,p,pal){
+ o.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(o);if(B.isEmpty())return;
+ const V=THREE.Vector3,S=B.getSize(new V()),C=B.getCenter(new V()),inv=new THREE.Matrix4().copy(o.matrixWorld).invert();
+ let h=7;for(const ch of p.id+kind)h=(h*31+ch.charCodeAt(0))>>>0;const r=()=>((h=(h*1103515245+12345)>>>0)%10000)/10000;
+ {const sc={wpn:[1,1.06,1.16],blade:[1.06,1.06,1.12],head:[1.04,1.1,1.06],core:[1.07,1.04,1.05],back:[1.06,1.08,1.12],boost:[1.08,1.08,1.1],arm:[1.08,1,1.04],thigh:[1.08,1,1.06],shin:[1.08,1,1.06],foot:[1.06,1,1.06]}[kind];
+  if(sc){for(const ch of o.children){ch.position.set((ch.position.x-C.x)*sc[0]+C.x,(ch.position.y-C.y)*sc[1]+C.y,(ch.position.z-C.z)*sc[2]+C.z);ch.scale.x*=sc[0];ch.scale.y*=sc[1];ch.scale.z*=sc[2]}
+   o.updateMatrixWorld(true);B.setFromObject(o);B.getSize(S);B.getCenter(C)}}
+ const meshes=[];o.traverse(m=>{if(m.isMesh&&!m.isSkinnedMesh&&!(m.material&&m.material.blending===THREE.AdditiveBlending))meshes.push(m)});if(!meshes.length)return;
+ // riferimento: solo i blocchi principali del pezzo (antenne, cartelli e dettagli sottili non contano)
+ const vol=m=>{const b=new THREE.Box3().setFromObject(m),z=b.getSize(new V());return z.x*z.y*z.z},vs=meshes.map(vol),vmax=Math.max(...vs),big=new Set(meshes.filter((m,i)=>vs[i]>=vmax*.2));
+ B.makeEmpty();for(const m of big)B.expandByObject(m);B.getSize(S);B.getCenter(C);
+ const rc=new THREE.Raycaster(),Z=new V(0,0,1);
+ const hit=(org,dir)=>{dir=dir.clone().normalize();rc.set(org,dir);const I=rc.intersectObjects(meshes,false)[0];if(!I||!big.has(I.object))return null;let n=I.face?I.face.normal.clone().transformDirection(I.object.matrixWorld):dir.clone().negate();if(n.dot(dir)>0)n.negate();if(n.dot(dir)>-.55)return null;return{p:I.point.clone(),n}};
+ const acc=p.ng?0xffc040:0xb070ff,mc=(k,f)=>PXMC[k]||(PXMC[k]=f()),GL=mc('g'+acc,()=>Bm(acc,ADD)),AR=mc('a'+pal.a,()=>Lm({color:pal.a})),FR=mc('b'+pal.b,()=>Lm({color:pal.b})),DK=mc('d',()=>Lm({color:0x34373c})),MT=mc('m',()=>Lm({color:0xb4b8bc}));
+ const put=m=>{m.applyMatrix4(inv);o.add(m);return m};
+ // piastra di spessore t appoggiata nel punto colpito, orientata sulla normale; up = direzione del lato lungo
+ const plate=(H,w,hh,t,mat,up,glow)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,t),mat);const q=new THREE.Quaternion().setFromUnitVectors(Z,H.n);m.quaternion.copy(q);
+  if(up){const yA=new V(0,1,0).applyQuaternion(q),u=up.clone().sub(H.n.clone().multiplyScalar(up.dot(H.n)));if(u.lengthSq()>1e-4){u.normalize();const a=Math.atan2(yA.clone().cross(u).dot(H.n),yA.dot(u));m.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(H.n,a))}}
+  m.position.copy(H.p).addScaledVector(H.n,t*.3);m.updateMatrixWorld(true);
+  if(glow){const g=new THREE.Mesh(new THREE.BoxGeometry(w*.8,Math.max(.025,hh*.12),t*.5),GL);g.position.set(0,hh*.3,t*.4);m.add(g)}
+  return put(m)};
+ const at=(fx,fy,fz)=>new V(B.min.x+S.x*fx,B.min.y+S.y*fy,B.min.z+S.z*fz);
+ const fromDir=(d,u,v)=>{// raggio dall'esterno lungo -d, su un punto della faccia (u,v in 0..1)
+  const o2=C.clone();const ax=d.x?'x':d.y?'y':'z',oth=['x','y','z'].filter(a=>a!==ax);o2[ax]=d[ax]>0?B.max[ax]+1:B.min[ax]-1;o2[oth[0]]=B.min[oth[0]]+S[oth[0]]*u;o2[oth[1]]=B.min[oth[1]]+S[oth[1]]*v;return hit(o2,d.clone().negate())};
+ const m0=Math.min(S.x,S.y,S.z),M0=Math.max(S.x,S.y,S.z);
+ const UP=new V(0,1,0),FW=new V(0,0,-1),RT=new V(1,0,0);
+ const melee=p.kind==='sword'||p.bow||p.hammer||p.pile||p.kind==='chg'||p.kind==='xbow';
+ const isGun=!melee&&(kind==='wpn'||(kind==='blade'&&/^W/.test(p.base)));
+ if(isGun){// armi: anelli di raffreddamento sulla canna, batteria luminosa sopra, celle sui fianchi
+  const L=S.z;for(const f of[.1,.22,.34]){const z=B.min.z+L*f,t=hit(new V(C.x,B.max.y+1,z),new V(0,-1,0)),b=hit(new V(C.x,B.min.y-1,z),new V(0,1,0)),sx=hit(new V(B.max.x+1,C.y,z),new V(-1,0,0)),dx=hit(new V(B.min.x-1,C.y,z),new V(1,0,0));
+   if(!t||!b||!sx||!dx)continue;const cy=(t.p.y+b.p.y)/2,cx=(sx.p.x+dx.p.x)/2,R=Math.max(t.p.y-cy,sx.p.x-cx);if(R<.03||R>M0*.4)continue;
+   const tr=Math.max(.022,R*.18),ring=new THREE.Mesh(new THREE.TorusGeometry(R+tr*.4,tr,5,12),f===.22?GL:DK);ring.position.set(cx,cy,z);put(ring)}
+  const top=fromDir(UP,.5,.55);if(top){plate(top,Math.min(S.x*.32,.16),L*.32,.07,DK,FW,false);const c2=fromDir(UP,.5,.55);if(c2){const g=new THREE.Mesh(new THREE.BoxGeometry(Math.min(S.x*.18,.08),.05,L*.26),GL);g.position.copy(c2.p).addScaledVector(c2.n,.08);put(g)}}
+  for(const sd of[1,-1]){const H=fromDir(new V(sd,0,0),.55,.6);if(H)plate(H,L*.22,Math.min(S.y*.45,.26),.09,AR,UP,true)}
+  if(p.ng){const H=fromDir(new V(0,-1,0),.5,.7);if(H)plate(H,Math.min(S.x*.4,.2),L*.18,.08,MT,FW,true)}
+  return}
+ if(kind==='head'){// testa: cresta, banda del visore, alette laterali
+  const T=fromDir(UP,.5,.55);if(T){const fin=plate(T,.07,S.z*.5,Math.min(.12,S.y*.14),FR,FW,false);const g=new THREE.Mesh(new THREE.BoxGeometry(.075,S.z*.36,.03),GL);g.position.set(0,0,Math.min(.06,S.y*.07));fin.add(g)}
+  const F=fromDir(new V(0,0,-1),.5,.62);if(F)plate(F,S.x*.55,.05,.04,GL,UP,false);
+  for(const sd of[1,-1]){const H=fromDir(new V(sd,0,0),.55,.45);if(H)plate(H,S.z*.45,S.y*.32,.1,AR,UP,true)}
+  return}
+ if(kind==='core'){// nucleo: spalline corazzate, linee luminose sul petto, prese d'aria dietro
+  for(const sd of[1,-1]){const H=fromDir(new V(sd,0,0),.62,.5);if(H)plate(H,S.z*.6,S.y*.38,.13,AR,UP,true);const T=fromDir(UP,sd>0?.84:.16,.5);if(T)plate(T,S.x*.24,S.z*.6,.16,FR,FW,true)}
+  const F=fromDir(new V(0,0,-1),.5,.45);if(F){for(const sd of[1,-1]){const q=fromDir(new V(0,0,-1),.5+sd*.16,.45);if(q)plate(q,.05,S.y*.3,.04,GL,UP,false)}}
+  const Bk=fromDir(new V(0,0,1),.5,.55);if(Bk){const v=plate(Bk,S.x*.35,S.y*.22,.1,DK,UP,false);for(let i=-1;i<=1;i++){const g=new THREE.Mesh(new THREE.BoxGeometry(S.x*.28,.03,.03),GL);g.position.set(0,i*S.y*.06,.05);v.add(g)}}
+  return}
+ if(kind==='back'){// spalle: alette del radiatore sopra e corazza laterale
+  for(let i=0;i<3;i++){const T=fromDir(UP,.5,.3+i*.18);if(T){const f=plate(T,.05,S.x*.45,Math.min(.1,S.y*.18),FR,RT,false);if(i===1){const g=new THREE.Mesh(new THREE.BoxGeometry(.05,S.x*.35,.03),GL);g.position.z=.05;f.add(g)}}}
+  for(const sd of[1,-1]){const H=fromDir(new V(sd,0,0),.5,.55);if(H)plate(H,S.z*.5,S.y*.4,.11,AR,UP,true)}
+  return}
+ if(kind==='boost'){const H=fromDir(new V(0,0,1),.5,.5);if(H)plate(H,S.x*.6,.05,.05,GL,UP,false);for(const sd of[1,-1]){const q=fromDir(new V(sd,0,0),.5,.5);if(q)plate(q,S.z*.5,S.y*.4,.06,AR,UP,true)}return}
+ if(kind==='blade'){// lame e scudi: bordo luminoso e piastra di rinforzo
+  for(const sd of[1,-1]){const H=fromDir(new V(sd,0,0),.5,.45);if(H)plate(H,S.z*.3,Math.min(S.y*.25,.3),.05,AR,UP,true)}const T=fromDir(UP,.5,.5);if(T)plate(T,S.x*.3,S.z*.3,.05,DK,FW,true);return}
+ // braccia, gambe e scafi: piastre sul davanti e sui lati con una linea luminosa
+ const F=fromDir(new V(0,0,-1),.5,.55);if(F)plate(F,S.x*.62,S.y*.4,.12,AR,UP,true);
+ for(const sd of[1,-1]){const H=fromDir(new V(sd,0,0),.5,.5+r()*.1);if(H)plate(H,S.z*.55,S.y*.32,.09,FR,UP,true)}
+}
 
 // modelli procedurali per le armi senza .glb (arco e balestra laser): usano i colori della vernice
 const MODF={};
@@ -1893,7 +1957,8 @@ const MUZ={W49:-2.1,W50:-2.9,W1:-3.45,W2:-3,W3:-2.9,W4:-2.9,W5:-2.45,W6:-2.5,W7:
 const GRIP={W49:[-.05,-.1],W50:[-.1,-.2],W1:[-.26,-.6],W2:[-.31,-.5],W3:[-.38,-.3],W4:[-.29,-.5],W5:[-.3,-.9],W6:[-.27,-.5],W7:[-.25,-.6],W8:[-.27,-.45],W9:[-.31,-.5],W10:[-.25,-.45],W11:[-.37,-.2],W12:[-.27,-.7],W13:[-.42,-.2],W14:[-.27,-.5],W15:[-.35,-.5],W16:[-.27,-.5],W17:[-.3,-.6],W18:[-.27,-.6],W19:[-.52,-.4],W20:[-.27,-.6],W21:[-.25,-.3],W22:[-.3,-.1],W23:[-.3,-.5],W24:[-.36,-.2],W25:[-.25,-.6],W26:[-.27,-.35],W27:[-.33,-.5],W28:[-.31,-.9],W29:[-.26,-.25],W30:[-.3,-.6],W31:[-.36,-.3],W32:[-.28,-.3],W33:[-.3,-.3],W34:[-.25,-.5],W35:[-.31,-.3],W36:[-.31,-.4],K4:[-.25,-.4]};
 const XM={E8:[['xu_E8','back']],E9:[['xu_E9','side',.7,.2,.25]],E10:[['xu_E10','back']],E11:[['xu_E2s','side',.62,-.15,0]],E1:[['xu_E1','side',.7,.5,.15]],E2:[['xu_E2f','front'],['xu_E2s','side',.62,-.15,0]],E3:[['xu_E3','back']],E4:[['xu_E4','side',.75,-.25,.25]],E5:[['xu_E5','fin']],E6:[['xu_E6','back']],E7:[['xu_E7','side',.72,.3,.2]]};
 const armN=(id,k)=>id==='A1'?'arm_'+k:'arm_'+k+'_'+id;
-function buildMech(c,pa){c=aliasCfg(c);const Z=k=>(pa.z&&pa.z[k])||pa;
+function buildMech(c,pa){const _px=PXC;PXC=pxMap(c);try{return buildMech0(c,pa)}finally{PXC=_px}}
+function buildMech0(c,pa){c=aliasCfg(c);const Z=k=>(pa.z&&pa.z[k])||pa;
  const G=new THREE.Group(),lift=new THREE.Group(),up=new THREE.Group();G.add(lift);lift.add(up);
  const lt=c.legs.type,tank=lt==='tank',hover=lt==='hover',rev=lt==='rev',quad=lt==='quad',legs=[];
  const hipY=tank?(c.legs.id==='L8'?2.4:2.2):hover?(c.legs.id==='L12'?2.1:2.0):quad?(c.legs.id==='L10'?3.0:2.8):rev?3.0:3.6;
@@ -4334,7 +4399,8 @@ function refreshHangarMech(){if(!MOD.core_C1)return;if(hMech)hScene.remove(hMech
 // anteprima isolata del pezzo
 const iScene=new THREE.Scene(),icam=new THREE.PerspectiveCamera(35,1,.1,200);let iObj=null,RTi=null;
 iScene.background=new THREE.Color(0x0e1418);iScene.add(new THREE.HemisphereLight(0xd8e8ff,0x202020,.85));{const d=new THREE.DirectionalLight(0xffe8c8,.8);d.position.set(-.5,1,.9);iScene.add(d)}
-function partModel(cat,id){{const q=part(cat,id);if(q&&q.base)id=q.base}const p=part(cat,id),pa=PAINTS[prevPaint()],g=new THREE.Group();if(!p||p.kind==='none')return null;
+function partModel(cat,id){const q=part(cat,id),_px=PXC;PXC=q&&q.base&&(q.bm||q.ng)?{[q.base]:q}:null;try{return partModel0(cat,id)}finally{PXC=_px}}
+function partModel0(cat,id){{const q=part(cat,id);if(q&&q.base)id=q.base}const p=part(cat,id),pa=PAINTS[prevPaint()],g=new THREE.Group();if(!p||p.kind==='none')return null;
  const add=(n,y=0,z=0)=>{const o=P3(n,pa);o.position.set(0,y,z);g.add(o);return o};
  if(cat==='head')add('head_'+id);else if(cat==='core')add('core_'+id);else if(cat==='boost')add('boost_'+id);else if(cat==='gen')add('gen_'+id);else if(cat==='rad')add('rad_'+id);
  else if(cat==='fcs')add('fcs_chip');else if(cat==='ext'){for(const [n,type] of XM[id]||[]){const ps=type==='front'?[[0,0,-.9]]:type==='back'?[[0,0,.9]]:[[1.3,0,0],[-1.3,0,0]];ps.forEach(([x,y,z])=>{const o=add(n,y,z);o.position.x=x;if(x<0)o.scale.x=-1})}}else if(cat==='arm')add((part('arm',id).kind==='sword'?'blade_':'wpn_')+id);
