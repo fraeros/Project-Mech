@@ -5,7 +5,7 @@
   "url": "https://github.com/fraeros/project-mech/raw/main/apk/ProjectMech.apk"
  },
  "files": {
-  "index.html": "43ca2edd84ee6734c64770f5b39d66d71b55f69b",
+  "index.html": "f1fe0ddcfba5f6943ebe5c2c7195210f0ed6016b",
   "iris.json": "f3d3e7f7d930fc3ae15b0c946ab55e8619e6a94b",
   "lib/GLTFLoader.js": "bb74c52af09f4c11a8afbfb071558e76c8521110",
   "lib/chakra-petch-latin-400-normal.woff2": "2d40e0a7b1162c1a3bbb5dd80453a1353d86ae04",
@@ -55,10 +55,10 @@
   "tex/sky_storm.png": "f9e66b11bc40167400d26cd167937a64e784625e",
   "tex/wall_under.png": "240083816f3fe940c95be92efe48a01ae5d19cb9",
   "updater.js": "12b8fe31de317fa7d6b1223002da73be7c98b993",
-  "version.json": "b7d2ae9178963d3b5558c6adf950c4d9c60e6ba2"
+  "version.json": "aeb37263805424af9e63ec81eb55fb48f75e94c1"
  },
  "minApk": 2,
- "name": "0.2.9",
- "note": "Modelli dedicati per i prototipi principali",
- "v": 10
+ "name": "0.3.0",
+ "note": "Arena di prova: sfida il tuo Ghost",
+ "v": 11
 }
