@@ -1819,9 +1819,10 @@ function matFor(n,pal){const k=n+'|'+pal.a+'|'+pal.b+'|'+pal.c+'|'+(pal.w||0)+'|
  if(n==='glow'||n==='propl')return MC[k]=ps1(new THREE.MeshBasicMaterial({map}));
  const col={armor:pal.a,frame:pal.b,accent:pal.c,dark:0x5a5c60,metal:0xb4b8bc,prop:pal.a,propm:0xb8b8b8,propc:0xffffff}[n];
  const mt2=Lm({map,color:col===undefined?0xffffff:col});let mt=pal.w&&(n==='armor'||n==='frame'||n==='accent')?ps1w(mt2,pal.w):mt2;if(SHN[n]&&!LITE())mt=shine(mt,SHN[n],n==='armor'?pal.liv:0,pal);return MC[k]=mt}
-function P3(name,pal){const o=P30(name,pal);const px=PXC&&PXC[name.split('_').pop()];if(px)try{pxDecor(o,name.split('_')[0],px,pal)}catch(e){console.warn(e)}return o}
+function P3(name,pal){const px=PXC&&PXC[name.split('_').pop()],own=px&&name.split('_')[0]+'_'+px.id;if(own&&MODF[own])return MODF[own](pal);const o=P30(name,pal);if(px)try{pxDecor(o,name.split('_')[0],px,pal)}catch(e){console.warn(e)}return o}
 function P30(name,pal){if(MODF[name])return MODF[name](pal);const src=MOD[name];if(!src)return new THREE.Group();const o=src.clone();o.position.set(0,0,0);o.rotation.set(0,0,0);
  o.traverse(m=>{if(m.isMesh)m.material=matFor(m.material.name,pal)});return o}
+
 // ---------- modelli dei prototipi: partono dal pezzo base e ci aggiungono corazze, alette, anelli di raffreddamento
 // e linee luminose viola (oro per i pezzi NG+). Ogni aggiunta è appoggiata sulla superficie con un raggio, così non resta staccata.
 let PXC=null;const PXMC={};
@@ -1957,6 +1958,56 @@ const MUZ={W49:-2.1,W50:-2.9,W1:-3.45,W2:-3,W3:-2.9,W4:-2.9,W5:-2.45,W6:-2.5,W7:
 const GRIP={W49:[-.05,-.1],W50:[-.1,-.2],W1:[-.26,-.6],W2:[-.31,-.5],W3:[-.38,-.3],W4:[-.29,-.5],W5:[-.3,-.9],W6:[-.27,-.5],W7:[-.25,-.6],W8:[-.27,-.45],W9:[-.31,-.5],W10:[-.25,-.45],W11:[-.37,-.2],W12:[-.27,-.7],W13:[-.42,-.2],W14:[-.27,-.5],W15:[-.35,-.5],W16:[-.27,-.5],W17:[-.3,-.6],W18:[-.27,-.6],W19:[-.52,-.4],W20:[-.27,-.6],W21:[-.25,-.3],W22:[-.3,-.1],W23:[-.3,-.5],W24:[-.36,-.2],W25:[-.25,-.6],W26:[-.27,-.35],W27:[-.33,-.5],W28:[-.31,-.9],W29:[-.26,-.25],W30:[-.3,-.6],W31:[-.36,-.3],W32:[-.28,-.3],W33:[-.3,-.3],W34:[-.25,-.5],W35:[-.31,-.3],W36:[-.31,-.4],K4:[-.25,-.4]};
 const XM={E8:[['xu_E8','back']],E9:[['xu_E9','side',.7,.2,.25]],E10:[['xu_E10','back']],E11:[['xu_E2s','side',.62,-.15,0]],E1:[['xu_E1','side',.7,.5,.15]],E2:[['xu_E2f','front'],['xu_E2s','side',.62,-.15,0]],E3:[['xu_E3','back']],E4:[['xu_E4','side',.75,-.25,.25]],E5:[['xu_E5','fin']],E6:[['xu_E6','back']],E7:[['xu_E7','side',.72,.3,.2]]};
 const armN=(id,k)=>id==='A1'?'arm_'+k:'arm_'+k+'_'+id;
+// ---------- modelli dedicati dei prototipi principali (stesse misure e stessi agganci del pezzo base) ----------
+{const bx=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x||0,y||0,z||0);return o};
+ const cyl=(r1,r2,h,n,m,ax)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),m);if(ax==='z')o.rotation.x=Math.PI/2;else if(ax==='x')o.rotation.z=Math.PI/2;return o};
+ const tor=(R,t,m)=>new THREE.Mesh(new THREE.TorusGeometry(R,t,5,8),m);
+ const mats=(pal,acc)=>({A:Lm({color:pal.a}),B:Lm({color:pal.b}),C:Lm({color:pal.c}),D:Lm({color:0x2e3034}),M:Lm({color:0xc4c8ce}),G:Bm(acc,ADD),W:Bm(0xffffff)});
+ const at=(g,o,x,y,z)=>{o.position.set(x||0,y||0,z||0);g.add(o);return o};
+ // NX-GIUDIZIO: cannone a rotaia d'oro con due binari paralleli e bobine
+ MODF.wpn_W42=pal=>{const g=new THREE.Group(),{A,B,C,D,M,G}=mats(pal,0xffc040),Au=Lm({color:0xd8a830});
+  g.add(bx(.36,.44,.9,D,0,-.02,.1));g.add(bx(.42,.5,1.1,B,0,.04,-.85));g.add(bx(.16,.22,.5,C,0,.36,-.7));g.add(bx(.1,.12,.36,G,0,.48,-.7));
+  for(const x of[-.15,.15]){g.add(bx(.09,.2,3.5,M,x,.05,-2.95));g.add(bx(.04,.05,3.3,G,x*.55,.05,-2.95))}
+  for(const z of[-1.7,-2.4,-3.1,-3.8]){const r=tor(.27,.06,z===-2.4||z===-3.8?Au:D);r.position.set(0,.05,z);g.add(r)}
+  g.add(bx(.46,.3,.3,Au,0,.05,-4.62));g.add(bx(.3,.12,.18,G,0,.05,-4.78));g.add(bx(.12,.34,.5,A,0,-.25,-1.1));return g};
+ // PX-VEGA: arco con flettenti spezzati a lama, due lame laterali e nucleo viola
+ MODF.wpn_W59=pal=>{const g=new THREE.Group(),{A,B,C,D,G}=mats(pal,0xb070ff),G2=Bm(0xe0b0ff,ADD);
+  g.add(bx(.26,.52,.9,D,0,-.05,-.15));g.add(bx(.3,.36,1.5,B,0,.12,-.9));g.add(bx(.12,.12,1.1,G,0,.34,-.95));
+  {const c=new THREE.Mesh(new THREE.OctahedronGeometry(.26,0),G);c.position.set(0,.15,-1.55);g.add(c)}g.add(bx(.34,.7,.32,A,0,.15,-1.55));
+  for(const sy of[1,-1]){let y=.15+sy*.34,z=-1.55,a=0;for(let k=0;k<4;k++){const L=.42;a+=.24;const cy=y+sy*Math.cos(a)*L/2,cz=z+Math.sin(a)*L/2;
+    const seg=bx(.16-k*.02,L,.22-k*.03,k%2?A:C,0,cy,cz);seg.rotation.x=sy*a;g.add(seg);const fin=bx(.05,L*.7,.22,D,0,cy,cz-.17);fin.rotation.x=sy*a;g.add(fin);const gl=bx(.05,L*.85,.05,G,0,cy,cz-.13);gl.rotation.x=sy*a;g.add(gl);
+    y+=sy*Math.cos(a)*L;z+=Math.sin(a)*L}
+   const tip=bx(.12,.42,.12,G2,0,y+sy*.12,z-.1);tip.rotation.x=-sy*.7;g.add(tip);const bl=bx(.06,.5,.36,C,0,.15+sy*.55,-1.95);bl.rotation.x=sy*.5;g.add(bl)}
+  const str=new THREE.Group();str.userData.bowStr=1;str.position.set(0,.15,-1.0);const sm=Bm(0xe8c8ff,ADD);
+  const s1=bx(.035,1.6,.035,sm,0,.8,0),s2=bx(.035,1.6,.035,sm,0,-.8,0);s1.userData.up=1;s2.userData.up=-1;str.add(s1,s2);
+  const ar=bx(.06,.06,1.5,Bm(0xffffff),0,0,-.55);ar.userData.arrow=1;ar.visible=false;str.add(ar);g.add(str);return g};
+ // PX-TITANIO: martello a razzo a doppia testa esagonale con nucleo viola e quattro ugelli
+ MODF.blade_W58=pal=>{const g=new THREE.Group(),{A,B,C,D,M,G}=mats(pal,0xb070ff);
+  at(g,cyl(.18,.18,2.9,6,B,'z'),0,0,-1.5);at(g,bx(.52,.52,.55,D),0,0,-.3);at(g,bx(.66,.22,.32,C),0,0,-.62);
+  for(const z of[-1.2,-1.7,-2.2])at(g,bx(.42,.42,.14,D),0,0,z);at(g,bx(.05,.05,1.5,G),.2,.12,-1.7);
+  const hd=cyl(.82,.82,1.5,6,A,'x');at(g,hd,0,0,-3.25);for(const x of[-.85,.85])at(g,cyl(.7,.86,.22,6,D,'x'),x,0,-3.25);
+  at(g,bx(.26,1.0,1.0,G),0,0,-3.25);for(const x of[-.4,.4])at(g,cyl(.86,.86,.08,6,C,'x'),x,0,-3.25);
+  at(g,bx(.18,1.15,1.15,M),-1.02,0,-3.25);for(const [y,z] of[[.3,-2.95],[-.3,-2.95],[.3,-3.55],[-.3,-3.55]]){const sp=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,5),D);sp.rotation.z=Math.PI/2;at(g,sp,-1.24,y,z)}
+  for(const [y,z] of[[.32,-2.95],[-.32,-2.95],[.32,-3.55],[-.32,-3.55]]){at(g,cyl(.16,.25,.45,8,D,'x'),1.15,y,z);at(g,cyl(.14,.14,.04,8,G,'x'),1.39,y,z);
+   const fl=new THREE.Mesh(new THREE.ConeGeometry(.15,1.2,8),Bm(0xd0a0ff,ADD));fl.rotation.z=-Math.PI/2;fl.position.set(2.0,y,z);fl.userData.hamFlame=1;fl.visible=false;g.add(fl)}
+  at(g,bx(.14,.14,.14,Bm(0xff3020)),0,.85,-3.25);return g};
+ // PX-MARTELLO: involucro ottagonale corazzato del pile bunker con camere di scoppio laterali
+ MODF.blade_K37=pal=>{const g=new THREE.Group(),{A,B,C,D,M,G}=mats(pal,0xb070ff);
+  at(g,cyl(.44,.5,2.6,8,A,'z'),0,0,-.95);for(const z of[.25,-1.0,-2.2])at(g,cyl(.53,.53,.2,8,D,'z'),0,0,z);at(g,cyl(.47,.47,.1,8,G,'z'),0,0,-1.6);
+  for(const x of[-.5,.5]){at(g,cyl(.14,.14,1.6,6,B,'z'),x,.12,-.9);at(g,bx(.06,.06,1.2,G),x*1.18,.12,-.9)}
+  at(g,bx(.5,.2,.6,C),0,.5,-.3);at(g,bx(.12,.12,.12,Bm(0xff3020)),0,.62,-.3);at(g,cyl(.26,.26,.16,8,M,'z'),0,0,-2.3);return g};
+ // PX-AURORA: elsa sottile con tre punte in avanti e anello di plasma rosa
+ MODF.blade_K27=pal=>{const g=new THREE.Group(),{A,B,C,D,M}=mats(pal,0xff4fd8),P=Bm(0xff4fd8,ADD);
+  at(g,cyl(.2,.24,1.5,8,B,'z'),0,0,.1);at(g,bx(.5,.32,.4,A),0,0,-.5);for(const z of[.5,.1,-.2])at(g,cyl(.25,.25,.06,8,D,'z'),0,0,z);
+  for(let k=0;k<3;k++){const a=k*Math.PI*2/3+Math.PI/2,x=Math.cos(a)*.24,y=Math.sin(a)*.24;const pr=bx(.07,.07,.62,M,x,y,-.9);pr.rotation.set(-y*.5,x*.5,0);g.add(pr)}
+  {const r=tor(.2,.04,P);r.position.z=-1.1;g.add(r)}at(g,bx(.1,.06,.36,P),0,.19,-.5);at(g,bx(.38,.1,.18,C),0,0,.75);return g};
+ // PX-COLOSSO: cannone a rotaia da spalla con binari gemelli, bobine e condensatori viola
+ MODF.back_S45=pal=>{const g=new THREE.Group(),{A,B,C,D,M,G}=mats(pal,0xb070ff);
+  at(g,bx(1.1,1.0,1.3,D),0,-.25,.25);at(g,bx(1.16,.3,1.0,A),0,.3,.25);for(const x of[-.62,.62]){at(g,bx(.14,.6,1.0,C),x,-.1,.25);at(g,bx(.05,.4,.7,G),x*1.12,-.1,.25)}
+  for(const x of[-.2,.2]){at(g,bx(.12,.24,4.6,M),x,.05,-2.6);at(g,bx(.05,.06,4.4,G),x*.5,.05,-2.6)}
+  for(const z of[-1.0,-1.9,-2.8,-3.7]){const r=tor(.36,.07,z===-1.9||z===-3.7?B:D);r.position.set(0,.05,z);g.add(r)}
+  at(g,bx(.62,.46,.34,A),0,.05,-4.82);at(g,bx(.34,.16,.1,G),0,.05,-4.99);return g};
+}
 function buildMech(c,pa){const _px=PXC;PXC=pxMap(c);try{return buildMech0(c,pa)}finally{PXC=_px}}
 function buildMech0(c,pa){c=aliasCfg(c);const Z=k=>(pa.z&&pa.z[k])||pa;
  const G=new THREE.Group(),lift=new THREE.Group(),up=new THREE.Group();G.add(lift);lift.add(up);
