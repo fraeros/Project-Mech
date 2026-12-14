@@ -5,7 +5,7 @@
   "url": "https://github.com/fraeros/project-mech/raw/main/apk/ProjectMech.apk"
  },
  "files": {
-  "index.html": "0c9a5a6e2c6bcb131f010ce2754fb77014dcbd1e",
+  "index.html": "81526a38a94b80f344a65ce96914d10b69a666e8",
   "iris.json": "f3d3e7f7d930fc3ae15b0c946ab55e8619e6a94b",
   "lib/GLTFLoader.js": "bb74c52af09f4c11a8afbfb071558e76c8521110",
   "lib/chakra-petch-latin-400-normal.woff2": "2d40e0a7b1162c1a3bbb5dd80453a1353d86ae04",
@@ -55,10 +55,10 @@
   "tex/sky_storm.png": "f9e66b11bc40167400d26cd167937a64e784625e",
   "tex/wall_under.png": "240083816f3fe940c95be92efe48a01ae5d19cb9",
   "updater.js": "12b8fe31de317fa7d6b1223002da73be7c98b993",
-  "version.json": "ffc436314e51516257dc6cbe04cdd21561b395c9"
+  "version.json": "9ad1452ae622da834d2ae8a3d4716551ccdb4d86"
  },
  "minApk": 2,
- "name": "0.2.6",
- "note": "Sandbox: mercato nero e prototipi tutti sbloccati",
- "v": 7
+ "name": "0.2.7",
+ "note": "Mercato nero: 16 nuovi prototipi, 4 offerte a rotazione",
+ "v": 8
 }
