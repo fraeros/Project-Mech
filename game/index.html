@@ -1868,7 +1868,10 @@ const SOFTG=new Map();function softGeo(g){if(SOFTG.has(g.uuid))return SOFTG.get(
  src.setAttribute('normal',new THREE.BufferAttribute(N,3));r=src}catch(e){r=g}SOFTG.set(g.uuid,r);return r}
 function P3a(name,pal){const px=PXC&&PXC[name.split('_').pop()],own=px&&name.split('_')[0]+'_'+px.id;if(own&&MODF[own])return MODF[own](pal);const o=P30(name,pal);if(px)try{pxDecor(o,name.split('_')[0],px,pal)}catch(e){console.warn(e)}return o}
 function P30(name,pal){if(MODF[name])return MODF[name](pal);const src=MOD[name];if(!src)return new THREE.Group();const o=src.clone();o.position.set(0,0,0);o.rotation.set(0,0,0);
- o.traverse(m=>{if(m.isMesh)m.material=matFor(m.material.name,pal)});return o}
+ o.traverse(m=>{if(m.isMesh)m.material=matFor(m.material.name,pal)});
+ // EX-RIPARATORE: le due luci rosse galleggiavano sopra i bracci; ora poggiano sul coperchio dell'unità
+ if(name==='xu_E6'){const l=o.getObjectByName('xu_E6_3');if(l){l.position.y-=.39;l.position.z+=.62}}
+ return o}
 
 // ---------- modelli dei prototipi: partono dal pezzo base e ci aggiungono corazze, alette, anelli di raffreddamento
 // e linee luminose viola (oro per i pezzi NG+). Ogni aggiunta è appoggiata sulla superficie con un raggio, così non resta staccata.
@@ -2037,7 +2040,7 @@ const armN=(id,k)=>id==='A1'?'arm_'+k:'arm_'+k+'_'+id;
   at(g,bx(.18,1.15,1.15,M),-1.02,0,-3.25);for(const [y,z] of[[.3,-2.95],[-.3,-2.95],[.3,-3.55],[-.3,-3.55]]){const sp=new THREE.Mesh(new THREE.ConeGeometry(.12,.3,5),D);sp.rotation.z=Math.PI/2;at(g,sp,-1.24,y,z)}
   for(const [y,z] of[[.32,-2.95],[-.32,-2.95],[.32,-3.55],[-.32,-3.55]]){at(g,cyl(.16,.25,.45,8,D,'x'),1.15,y,z);at(g,cyl(.14,.14,.04,8,G,'x'),1.39,y,z);
    const fl=new THREE.Mesh(new THREE.ConeGeometry(.15,1.2,8),Bm(0xd0a0ff,ADD));fl.rotation.z=-Math.PI/2;fl.position.set(2.0,y,z);fl.userData.hamFlame=1;fl.visible=false;g.add(fl)}
-  at(g,bx(.14,.14,.14,Bm(0xff3020)),0,.85,-3.25);return g};
+  at(g,bx(.14,.14,.14,Bm(0xff3020)),0,.8,-3.25);return g};
  // PX-MARTELLO: involucro ottagonale corazzato del pile bunker con camere di scoppio laterali
  MODF.blade_K37=pal=>{const g=new THREE.Group(),{A,B,C,D,M,G}=mats(pal,0xb070ff);
   at(g,cyl(.44,.5,2.6,8,A,'z'),0,0,-.95);for(const z of[.25,-1.0,-2.2])at(g,cyl(.53,.53,.2,8,D,'z'),0,0,z);at(g,cyl(.47,.47,.1,8,G,'z'),0,0,-1.6);
@@ -4495,7 +4498,7 @@ addEventListener('pointerdown',firstAudio,true);addEventListener('keydown',first
 // se il telefono sospende l'audio (schermo spento, app in secondo piano, chiamata) lo riattiva al primo tocco o al ritorno
 {const wake=()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}};addEventListener('pointerdown',wake,true);addEventListener('touchend',wake,true);addEventListener('keydown',wake,true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()})}
 const startTut=()=>{audioInit();irisLoad();sfx('boot');ambSnd(true);if(!S.mode)setMode('free');startMission('tut')};
-if(window.__dbg){window.__ACT=()=>ACT;window.__MEM=()=>Object.assign({},R.info.memory,{prog:R.info.programs.length,calls:DCALLS,tri:DTRI,heap:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):0,objs:(()=>{let n=0;if(scene)scene.traverse(()=>n++);return n})()});window.__S=()=>S;window.__AU=()=>({ac:!!AC,st:AC&&AC.state,mus:MUS.on,mode:MUS.mode,step:MUS.step,mg:typeof MG!=="undefined"&&!!MG});window.__AUC=()=>AC;window.__MGN=()=>MG;window.__AN=()=>{const a=AC.createAnalyser();a.fftSize=2048;MG.connect(a);window.__an=a};window.__start=i=>startMission(i);window.__tutSkip=()=>tutSkip();window.__CM=CM}$('#bTutT').onclick=startTut;$('#bTutHub').onclick=startTut;
+if(window.__dbg){window.__ACT=()=>ACT;window.__EV2=x=>eval(x);window.__MEM=()=>Object.assign({},R.info.memory,{prog:R.info.programs.length,calls:DCALLS,tri:DTRI,heap:performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):0,objs:(()=>{let n=0;if(scene)scene.traverse(()=>n++);return n})()});window.__S=()=>S;window.__AU=()=>({ac:!!AC,st:AC&&AC.state,mus:MUS.on,mode:MUS.mode,step:MUS.step,mg:typeof MG!=="undefined"&&!!MG});window.__AUC=()=>AC;window.__MGN=()=>MG;window.__AN=()=>{const a=AC.createAnalyser();a.fftSize=2048;MG.connect(a);window.__an=a};window.__start=i=>startMission(i);window.__tutSkip=()=>tutSkip();window.__CM=CM}$('#bTutT').onclick=startTut;$('#bTutHub').onclick=startTut;
 $('#bGuideT').onclick=$('#bGuideHub').onclick=$('#bGuideP').onclick=()=>{sfx('ui');guideOpen()};
 // schermo intero: API standard e con prefisso; se la pagina non può andare a schermo intero (iframe senza permesso, iPhone) mostra le alternative
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement||null;
