@@ -2061,7 +2061,7 @@ function buildMech0(c,pa){c=aliasCfg(c);const Z=k=>(pa.z&&pa.z[k])||pa;
  const lt=c.legs.type,tank=lt==='tank',hover=lt==='hover',rev=lt==='rev',quad=lt==='quad',legs=[];
  const hipY=tank?(c.legs.id==='L8'?2.4:2.2):hover?(c.legs.id==='L12'?2.1:2.0):quad?(c.legs.id==='L10'?3.0:2.8):rev?3.0:3.6;
  const PA=c.legs.st?.12:.3,PB=c.legs.st?-.26:-.6;
- const LGS=(tank||hover||quad)?1:(window.__LGS||1.15),UPS=window.__UPS||1;
+ const LGS=(tank||hover||quad)?1:(window.__LGS||1.21),UPS=window.__UPS||1;
  if(tank)lift.add(P3('tank_'+c.legs.id,Z('legs')));
  else if(hover)lift.add(P3('hover_'+c.legs.id,Z('legs')));
  else if(quad){const qi=c.legs.id,qw=qi==='L10'?1.35:1.15;const hull=P3('quad_hull_'+qi,Z('legs'));hull.position.y=hipY;lift.add(hull);
@@ -2091,8 +2091,10 @@ function buildMech0(c,pa){c=aliasCfg(c);const Z=k=>(pa.z&&pa.z[k])||pa;
  const mkHand=(fa,s,hw,gun)=>{const g=new THREE.Group();g.scale.x=s;fa.add(g);
   const wr=P3('hand_wrist',Z('arms'));wr.position.set(0,-.05,fe-.02);g.add(wr);
   const f=P3('hand_fist',Z('arms'));f.position.set(0,gun?FY:-.35,gun?FZ:fe-.32);g.add(f);
-  const pl=P3('hand_plate',Z('arms')),fy=gun?FY:-.35,lo=fy-.22,hi=.12;pl.scale.set(1,hi-lo,1.35);pl.position.set(hw+.07,(hi+lo)/2,(gun?FZ:fe-.32)+.18);g.add(pl);
-  const th=P3('hand_thumb',Z('arms'));th.position.set(-(hw*.75+.06),fy+.3,(gun?FZ:fe-.32)-.02);g.add(th);return g};
+  const pl=P3('hand_plate',Z('arms')),fy=gun?FY:-.35,lo=fy-.22,hi=.12;let fx2=hw+.07;{g.updateMatrixWorld(true);const fb=new THREE.Box3().setFromObject(f);if(!fb.isEmpty()){const a=g.worldToLocal(fb.min.clone()).x,b=g.worldToLocal(fb.max.clone()).x;fx2=Math.min(fx2,Math.max(a,b)+.05)}}
+  pl.scale.set(1,hi-lo,1.35);pl.position.set(fx2,(hi+lo)/2,(gun?FZ:fe-.32)+.18);g.add(pl);
+  let tx=-(hw*.75+.06);{const fb=new THREE.Box3().setFromObject(f);if(!fb.isEmpty()){const a=g.worldToLocal(fb.min.clone()).x,b=g.worldToLocal(fb.max.clone()).x;tx=Math.max(tx,Math.min(a,b)-.03)}}
+  const th=P3('hand_thumb',Z('arms'));th.position.set(tx,fy+.3,(gun?FZ:fe-.32)-.02);g.add(th);return g};
  const hwOf=o=>{const b=new THREE.Box3().setFromObject(o);return clamp(Math.max(b.max.x,-b.min.x),.18,.5)};
  // posa l'arma con l'impugnatura nel pugno: GB = fondo del corpo dell'arma, GZ = posizione dell'impugnatura
  // armi accorciate in proporzione al mech: le più lunghe vengono compresse di più
@@ -2129,7 +2131,13 @@ function buildMech0(c,pa){c=aliasCfg(c);const Z=k=>(pa.z&&pa.z[k])||pa;
    {const MB=o=>{const r=[];o.traverse(q=>{if(q.isMesh&&q.visible&&!(q.material&&q.material.blending===THREE.AdditiveBlending))r.push(new THREE.Box3().setFromObject(q).expandByScalar(.005))});return r},mine=MB(g),oth=[...MB(core),...MB(AR.u),...MB(AL.u)];if(mine.some(a=>oth.some(b=>a.intersectsBox(b))))continue}
    const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;let px=clamp(cx,cbx.min.x+.25,cbx.max.x-.25),pz=clamp(cz,cbx.min.z+.25,cbx.max.z-.25),y0=cbx.max.y-.05;
    for(const b of sup.slice(1))if(cx>b.min.x&&cx<b.max.x&&cz>b.min.z&&cz<b.max.z&&b.max.y>y0&&b.max.y<bb.min.y+.05){px=cx;pz=cz;y0=b.max.y-.04}
-   const y1=bb.min.y+.06,P0=g.worldToLocal(new V3(px,y0,pz)),P1=g.worldToLocal(new V3(px,y1,pz)),PC=g.worldToLocal(new V3(cx,y1,cz)),h=Math.max(.05,P1.y-P0.y);
+   // cerca un punto in cui sotto l'arma c'è il corpo del mech e sopra la pancia dell'arma: il supporto va dritto dall'uno all'altra
+   let yTop=null;{const ok=q=>q.isMesh&&q.visible&&!(q.material&&q.material.blending===THREE.AdditiveBlending),tg=[],mg=[];for(const o of[core,AR.u,AL.u])o.traverse(q=>{if(ok(q))tg.push(q)});g.traverse(q=>{if(ok(q))mg.push(q)});
+    let best=null;const rc=new THREE.Raycaster();for(const fx of[.5,.35,.65,.2,.8])for(const fz of[.5,.35,.65,.2,.8]){const x=bb.min.x+(bb.max.x-bb.min.x)*fx,z=bb.min.z+(bb.max.z-bb.min.z)*fz;
+     rc.set(new V3(x,bb.min.y-3,z),new V3(0,1,0));const hu=rc.intersectObjects(mg,false)[0];if(!hu)continue;rc.set(new V3(x,hu.point.y-.01,z),new V3(0,-1,0));const hd2=rc.intersectObjects(tg,false)[0];if(!hd2)continue;
+     const gap=hu.point.y-hd2.point.y;if(!best||gap<best.gap)best={gap,x,z,y0:hd2.point.y-.04,y1:hu.point.y+.04}}
+    if(best){px=best.x;pz=best.z;y0=best.y0;yTop=best.y1}}
+   const y1=yTop??bb.min.y+.06,P0=g.worldToLocal(new V3(px,y0,pz)),P1=g.worldToLocal(new V3(px,y1,pz)),PC=yTop!=null?P1.clone():g.worldToLocal(new V3(cx,y1,cz)),h=Math.max(.05,P1.y-P0.y);
    const pil=new THREE.Mesh(new THREE.BoxGeometry(.24,h,.32),SM);pil.position.set(P0.x,(P0.y+P1.y)/2,P0.z);g.add(pil);
    const col=new THREE.Mesh(new THREE.BoxGeometry(.34,.12,.42),SM);col.position.set(P0.x,P1.y-.02,P0.z);g.add(col);
    const dx=PC.x-P1.x,dz=PC.z-P1.z,L=Math.hypot(dx,dz);if(L>.15){const bm=new THREE.Mesh(new THREE.BoxGeometry(.2,.16,L+.2),SM);bm.position.set((P1.x+PC.x)/2,P1.y-.02,(P1.z+PC.z)/2);bm.rotation.y=Math.atan2(dx,dz);g.add(bm)}}}
@@ -2143,6 +2151,9 @@ function buildMech0(c,pa){c=aliasCfg(c);const Z=k=>(pa.z&&pa.z[k])||pa;
  let ob=null;if(c.core.ob){ob=new THREE.Group();ob.visible=false;up.add(ob);const om=Bm(0xffd890,Object.assign({opacity:.9},ADD)),og=new THREE.ConeGeometry(.5,4.2,6);
   const obp={C4:[.55,.65],C5:[.45,.7],C7:[.5,.68],C8:[.6,.64],C10:[.5,.62],C12:[.55,.66]}[c.core.id]||[.5,.66],oy=cy+.6+cd[1]*obp[1]+.05,ox=obp[0]*cs.k;
   for(const s of[-1,1]){const f=new THREE.Mesh(og,om);f.rotation.x=-Math.PI/2;f.position.set(s*ox,oy,cd[2]/2+2.6);ob.add(f)}}
+ if(hover||tank){G.updateMatrixWorld(true);const hl=lift.children.find(q=>/^(hover|tank)_/.test(q.name))||lift.children[1],hb=new THREE.Box3().setFromObject(hl),cb=new THREE.Box3().setFromObject(core);
+  if(!hb.isEmpty()&&!cb.isEmpty()&&cb.min.y>hb.max.y-.02){const h=cb.min.y-hb.max.y+.3,w=Math.min(cb.max.x-cb.min.x,hb.max.x-hb.min.x)*.4,d=Math.min(cb.max.z-cb.min.z,hb.max.z-hb.min.z)*.4;
+   const nk=new THREE.Mesh(new THREE.CylinderGeometry(w/2,w/2*1.15,h,8),Lm({color:0x2c2e32}));nk.scale.z=d/w;nk.position.set((cb.min.x+cb.max.x)/2,(cb.min.y+hb.max.y)/2,(cb.min.z+cb.max.z)/2);lift.add(nk)}}
  const GX=mechGreeble({G,lift,up,core,hd,AR,AL,legs,cy,LGS,tank,hover,quad,pa,wheel:c.legs.wheel});
  // appoggio: porta le gambe in posa di riposo e alza il mech finché la pianta dei piedi tocca esattamente terra
  if(!hover){for(const L of legs){const a=L.quad?.9:rev?.7:PA,b=L.quad?-1.6:rev?-1.4:PB;L.hip.rotation.x=a;L.knee.rotation.x=b;L.ank.rotation.x=-(a+b)}
