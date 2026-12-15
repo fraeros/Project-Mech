@@ -5,7 +5,7 @@
   "url": "https://github.com/fraeros/project-mech/raw/main/apk/ProjectMech.apk"
  },
  "files": {
-  "index.html": "b4cbb2081e5cbe3d134ca1977c705cf67a6f01c4",
+  "index.html": "313f415c46f5b5fa2192e1da4feacdc41f10f462",
   "iris.json": "f3d3e7f7d930fc3ae15b0c946ab55e8619e6a94b",
   "lib/GLTFLoader.js": "bb74c52af09f4c11a8afbfb071558e76c8521110",
   "lib/chakra-petch-latin-400-normal.woff2": "2d40e0a7b1162c1a3bbb5dd80453a1353d86ae04",
@@ -57,10 +57,10 @@
   "tex/sky_storm.png": "f9e66b11bc40167400d26cd167937a64e784625e",
   "tex/wall_under.png": "240083816f3fe940c95be92efe48a01ae5d19cb9",
   "updater.js": "12b8fe31de317fa7d6b1223002da73be7c98b993",
-  "version.json": "98b371525ce558532ecec134b2393e374f5afda9"
+  "version.json": "f3e622f6b08af9453b65c27fe6f34ab0cc771512"
  },
  "minApk": 2,
- "name": "0.3.3",
- "note": "Gambe pi\u00f9 lunghe del 5%, nessun pezzo staccato",
- "v": 14
+ "name": "0.3.4",
+ "note": "Gambe normali pi\u00f9 lunghe (+8%)",
+ "v": 15
 }

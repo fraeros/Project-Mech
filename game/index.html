@@ -2061,7 +2061,7 @@ function buildMech0(c,pa){c=aliasCfg(c);const Z=k=>(pa.z&&pa.z[k])||pa;
  const lt=c.legs.type,tank=lt==='tank',hover=lt==='hover',rev=lt==='rev',quad=lt==='quad',legs=[];
  const hipY=tank?(c.legs.id==='L8'?2.4:2.2):hover?(c.legs.id==='L12'?2.1:2.0):quad?(c.legs.id==='L10'?3.0:2.8):rev?3.0:3.6;
  const PA=c.legs.st?.12:.3,PB=c.legs.st?-.26:-.6;
- const LGS=(tank||hover||quad)?1:(window.__LGS||1.21),UPS=window.__UPS||1;
+ const LGS=(tank||hover||quad)?1:(window.__LGS||(rev?1.21:1.242)),UPS=window.__UPS||1;
  if(tank)lift.add(P3('tank_'+c.legs.id,Z('legs')));
  else if(hover)lift.add(P3('hover_'+c.legs.id,Z('legs')));
  else if(quad){const qi=c.legs.id,qw=qi==='L10'?1.35:1.15;const hull=P3('quad_hull_'+qi,Z('legs'));hull.position.y=hipY;lift.add(hull);
