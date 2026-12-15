@@ -5,7 +5,7 @@
   "url": "https://github.com/fraeros/project-mech/raw/main/apk/ProjectMech.apk"
  },
  "files": {
-  "index.html": "29f462d15a1f9a488af424d55225734aa4877293",
+  "index.html": "8335e74b6d8f902dccfbe598b3893ec3e7a81c58",
   "iris.json": "f3d3e7f7d930fc3ae15b0c946ab55e8619e6a94b",
   "lib/GLTFLoader.js": "bb74c52af09f4c11a8afbfb071558e76c8521110",
   "lib/chakra-petch-latin-400-normal.woff2": "2d40e0a7b1162c1a3bbb5dd80453a1353d86ae04",
@@ -57,10 +57,10 @@
   "tex/sky_storm.png": "f9e66b11bc40167400d26cd167937a64e784625e",
   "tex/wall_under.png": "240083816f3fe940c95be92efe48a01ae5d19cb9",
   "updater.js": "12b8fe31de317fa7d6b1223002da73be7c98b993",
-  "version.json": "227515043748fbc26bf2e41014d91080e00e66ff"
+  "version.json": "95d710b1310682de0b09521a864184462217eae6"
  },
  "minApk": 2,
- "name": "0.3.9",
- "note": "Spade laser e mazze impugnate nella mano sinistra",
- "v": 21
+ "name": "0.4.0",
+ "note": "Nuova missione: MT di sicurezza fuori controllo",
+ "v": 22
 }
