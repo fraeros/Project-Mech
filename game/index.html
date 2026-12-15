@@ -2138,7 +2138,7 @@ function buildMech0(c,pa){c=aliasCfg(c);const Z=k=>(pa.z&&pa.z[k])||pa;
  const lt=c.legs.type,tank=lt==='tank',hover=lt==='hover',rev=lt==='rev',quad=lt==='quad',legs=[];
  const hipY=tank?(c.legs.id==='L8'?2.4:2.2):hover?(c.legs.id==='L12'?2.1:2.0):quad?(c.legs.id==='L10'?3.0:2.8):rev?3.0:3.6;
  const PA=c.legs.st?.12:.3,PB=c.legs.st?-.26:-.6;
- const LGS=(tank||hover||quad)?1:(window.__LGS||(rev?1.21:1.242)),UPS=window.__UPS||1;
+ const LGS=(tank||hover||quad)?1:(window.__LGS||(rev?1.21:c.legs.st?1.217:1.242)),UPS=window.__UPS||1;
  if(tank)lift.add(P3('tank_'+c.legs.id,Z('legs')));
  else if(hover)lift.add(P3('hover_'+c.legs.id,Z('legs')));
  else if(quad){const qi=c.legs.id,qw=qi==='L10'?1.35:1.15;const hull=P3('quad_hull_'+qi,Z('legs'));hull.position.y=hipY;lift.add(hull);
@@ -3280,6 +3280,21 @@ function updMines(dt){for(const m of MINES){m.t-=dt;m.arm-=dt;if(m.t<=0){m.dead=
   m.o.children.forEach(c=>{});const near=EN.find(e=>!e.dead&&e.type!=='drone'&&e.pos.distanceTo(m.o.position)<7.5);
   if(near){m.dead=1;scene.remove(m.o);const p=m.o.position.clone().setY(m.o.position.y+1);if(m.stun){sfxSpr('flare',p,{size:8,life:.3,add:1,hold:1,tint:0x60e0ff});sfx('emp',.6);for(const e of EN)if(!e.dead&&!e.dummy&&ctr(e).distanceTo(p)<10+e.r)e.stun=Math.max(e.stun||0,m.stun)}else explode(p,1.3);splash('p',p,9,m.dmg||450)}}MINES=MINES.filter(m=>!m.dead)}
 const cloaked=()=>P&&((P.c.ext.id==='E5'&&P.xA>0)||(P.c.core.stealth&&(P.stlT||0)>0));
+// telecamera alle spalle: segue il mech con una leggera inerzia (il mirino resta preciso perché la rotazione è immediata),
+// sta un po' a destra per non coprire il centro dello schermo, si avvicina quando c'è un edificio o il soffitto dietro
+// e allarga leggermente l'inquadratura durante gli scatti dei propulsori
+const CC={piv:null,d:16,fov:0};
+function chaseCam(dt,IND){const H=P.m&&P.m.H?Math.min(9.5,Math.max(6.2,P.m.H*.86)):7.8,base=new V3(P.pos.x,P.pos.y+(IND?Math.min(H,6.2):H),P.pos.z);
+ if(!CC.piv||CC.piv.distanceToSquared(base)>400)CC.piv=base.clone();
+ const kx=1-Math.exp(-(P.boosting?9:13)*dt),ky=1-Math.exp(-9*dt);CC.piv.x+=(base.x-CC.piv.x)*kx;CC.piv.z+=(base.z-CC.piv.z)*kx;CC.piv.y+=(base.y-CC.piv.y)*ky;
+ const want=IND?11.5:15.5,off=new V3(IND?.9:1.5,IND?1.3:2.1,want).applyEuler(cam.rotation),dir=off.clone().normalize(),L=off.length();
+ // distanza libera: si ferma prima di entrare in un edificio, in una parete o nel terreno
+ let free=L;for(let i=1;i<=16;i++){const t=L*i/16,p=CC.piv.clone().addScaledVector(dir,t);let hit=p.y<groundAt(p)+.6||(IND&&p.y>CEIL-1);
+  if(!hit)for(const b of BLD){if(p.x>b.x0-.6&&p.x<b.x1+.6&&p.z>b.z0-.6&&p.z<b.z1+.6&&p.y<b.h+.6&&!(b.deck&&p.y<b.h-3)){hit=true;break}}
+  if(hit){free=Math.max(4,t-1.2);break}}
+ CC.d=free<CC.d?free:CC.d+(free-CC.d)*(1-Math.exp(-3*dt));
+ cam.position.copy(CC.piv).addScaledVector(dir,CC.d);if(IND)cam.position.y=Math.min(cam.position.y,CEIL-1.5);
+ const fv=(P.boosting?7:0)+(P.ob>0?5:0);CC.fov+=(fv-CC.fov)*(1-Math.exp(-5*dt));const f=62+CC.fov;if(Math.abs(cam.fov-f)>.05){cam.fov=f;cam.updateProjectionMatrix()}}
 function aimPoint(from,range,spd,lead=true){
  if(P.lock&&!P.lock.dead){const c=ctr(P.lock);if(lead){const t=c.distanceTo(from)/spd;c.addScaledVector(P.lock.vel,t*.9)}return c}
  const d=new V3(0,0,-1).applyEuler(cam.rotation);return cam.position.clone().addScaledVector(d,range)}
@@ -4320,7 +4335,7 @@ function frame0(now){const dt=Math.min(.05,(now-last)/1000);last=now;padPoll(dt)
   P.shadow.position.set(P.pos.x,groundAt(P.pos)+.06,P.pos.z);P.shadow.visible=!P.dead;
   cam.rotation.set(P.pitch,P.yaw,0);const IND=MIS.theme==='base'||MIS.theme==='lab'||MIS.theme==='under';
   if(S.opt.fpv&&!P.dead){fpvCam(dt);if(IND)cam.position.y=Math.min(cam.position.y,CEIL-.8)}
-  else{const off=new V3(0,IND?1.4:2.2,IND?12:16).applyEuler(cam.rotation);cam.position.copy(P.pos).add(new V3(0,IND?6.2:7.8,0)).add(off);if(IND)cam.position.y=Math.min(cam.position.y,CEIL-1.5)}
+  else chaseCam(dt,IND);
   if(cam.position.y<1)cam.position.y=1;
   if(P.shake>0){cam.position.add(new V3(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(P.shake*.6));P.shake=Math.max(0,P.shake-dt*2.2)}
   updLock(dt);updMission(dt);
