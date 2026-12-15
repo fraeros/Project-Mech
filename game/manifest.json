@@ -5,7 +5,7 @@
   "url": "https://github.com/fraeros/project-mech/raw/main/apk/ProjectMech.apk"
  },
  "files": {
-  "index.html": "f1fe0ddcfba5f6943ebe5c2c7195210f0ed6016b",
+  "index.html": "d97f87c558d4267e0f5e8081787eda3b3b9de9b5",
   "iris.json": "f3d3e7f7d930fc3ae15b0c946ab55e8619e6a94b",
   "lib/GLTFLoader.js": "bb74c52af09f4c11a8afbfb071558e76c8521110",
   "lib/chakra-petch-latin-400-normal.woff2": "2d40e0a7b1162c1a3bbb5dd80453a1353d86ae04",
@@ -40,6 +40,8 @@
   "tex/ground_water.png": "ceaae6d4174dc7859eb3f4d3643f7e106e4c4da9",
   "tex/hangar_wall.png": "0f5d2f85cebdd96545cfe02a520ee29f900f5b9f",
   "tex/mech.png": "8ba8b60100e21ec7c370b8fe040e503004c3fe86",
+  "tex/mech_hd.png": "d36721242e76844f2c63d0d91f7ac287f10e95bf",
+  "tex/mech_n.png": "5c79db56b721d388950e3442bc9ec56f4b163b67",
   "tex/p_dot.png": "8144fd616103f2e0a0074fa8f99da821313e485f",
   "tex/p_rain.png": "ab4e474128907cc118a42f17a4dcc07a29d8098c",
   "tex/props.png": "9c82e3259ddae225296a19150ca03a6fb43672bb",
@@ -55,10 +57,10 @@
   "tex/sky_storm.png": "f9e66b11bc40167400d26cd167937a64e784625e",
   "tex/wall_under.png": "240083816f3fe940c95be92efe48a01ae5d19cb9",
   "updater.js": "12b8fe31de317fa7d6b1223002da73be7c98b993",
-  "version.json": "aeb37263805424af9e63ec81eb55fb48f75e94c1"
+  "version.json": "6b75487da0a530c11bb308bf1245e5d5ca92b361"
  },
  "minApk": 2,
- "name": "0.3.0",
- "note": "Arena di prova: sfida il tuo Ghost",
- "v": 11
+ "name": "0.3.1",
+ "note": "Stile dei mech moderno: vernice metallica, scheggiature, giunture e cavi",
+ "v": 12
 }
