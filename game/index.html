@@ -2322,7 +2322,7 @@ function hangarScene(){hScene.background=new THREE.Color(0x0b0f12);hScene.fog=ne
  for(const [x,z,ry,ws] of racks){const r=P3('rack',{a:0});r.position.set(x,0,z);r.rotation.y=ry;hScene.add(r);
   ws.forEach((id,i)=>{const w=P3('wpn_'+id,PAINTS[i%PAINTS.length]);w.position.set(-2.4+(i%3)*2.4,.75+(i/3|0)*2,.1);w.rotation.y=Math.PI/2;w.scale.setScalar(.85);r.add(w)})}
  const sc=P3('scaffold',{a:0});sc.position.set(-12,0,-11);hScene.add(sc);
- HB=[];for(const [x,y,z] of[[-25,16,-15.5],[25,16,-15.5],[-25,16,10],[25,16,10],[11,22,-3],[-11,22,-3]]){const b=P3('beacon',{a:0});b.position.set(x,y,z);hScene.add(b);HB.push(b)}
+ HB=[];for(const [x,y,z] of[[-25,16,-15.5],[25,16,-15.5],[-25,16,10],[25,16,10],[11,16,-15.5],[-11,16,-15.5]]){const b=P3('beacon',{a:0});b.position.set(x,y,z);hScene.add(b);HB.push(b)}
  decal(0,0,10,8.5,0,.32,hScene);decal(0,9,11,5,0,.04,hScene);
  for(const [x,z,r] of[[-7,0,Math.PI/2],[7,0,Math.PI/2],[0,-7,0]])decal(x,z,8,3,r,.04,hScene);
  for(let i=0;i<4;i++)decal(-2,14+i*6,5,6,0,.04+i*.001,hScene);decal(10,6,2,4,1,.04,hScene);decal(-9,8,4,5,2,.045,hScene)}
