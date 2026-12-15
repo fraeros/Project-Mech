@@ -5,7 +5,7 @@
   "url": "https://github.com/fraeros/project-mech/raw/main/apk/ProjectMech.apk"
  },
  "files": {
-  "index.html": "d97f87c558d4267e0f5e8081787eda3b3b9de9b5",
+  "index.html": "13fdd6614ff80f4ef84784ae7a7a3c002a95a43f",
   "iris.json": "f3d3e7f7d930fc3ae15b0c946ab55e8619e6a94b",
   "lib/GLTFLoader.js": "bb74c52af09f4c11a8afbfb071558e76c8521110",
   "lib/chakra-petch-latin-400-normal.woff2": "2d40e0a7b1162c1a3bbb5dd80453a1353d86ae04",
@@ -57,10 +57,10 @@
   "tex/sky_storm.png": "f9e66b11bc40167400d26cd167937a64e784625e",
   "tex/wall_under.png": "240083816f3fe940c95be92efe48a01ae5d19cb9",
   "updater.js": "12b8fe31de317fa7d6b1223002da73be7c98b993",
-  "version.json": "6b75487da0a530c11bb308bf1245e5d5ca92b361"
+  "version.json": "daec7f9b983eacc58ce7b84dc123d7ad8a280a43"
  },
  "minApk": 2,
- "name": "0.3.1",
- "note": "Stile dei mech moderno: vernice metallica, scheggiature, giunture e cavi",
- "v": 12
+ "name": "0.3.2",
+ "note": "Stile moderno: forme pi\u00f9 morbide",
+ "v": 13
 }

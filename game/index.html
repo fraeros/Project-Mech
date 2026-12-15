@@ -1855,7 +1855,17 @@ function matFor(n,pal){const k=n+'|'+pal.a+'|'+pal.b+'|'+pal.c+'|'+(pal.w||0)+'|
  const col={armor:pal.a,frame:pal.b,accent:pal.c,dark:0x5a5c60,metal:0xb4b8bc,prop:pal.a,propm:0xb8b8b8,propc:0xffffff}[n];
  const mt2=Lm({map,color:col===undefined?0xffffff:col});let mt=pal.w&&(n==='armor'||n==='frame'||n==='accent')?ps1w(mt2,pal.w):mt2;if(SHN[n]&&!LITE())mt=shine(mt,SHN[n],n==='armor'?pal.liv:0,pal);return MC[k]=mt}
 function P3(name,pal){const o=P3a(name,pal);if(MODERN())modernize(o);return o}
-function modernize(o){o.traverse(m=>{if(m.isMesh&&m.material&&m.material.isMeshLambertMaterial&&!m.material.map)m.material=modPlain(m.material.color.getHex())})}
+function modernize(o){o.traverse(m=>{if(!m.isMesh)return;if(m.material&&m.material.isMeshLambertMaterial&&!m.material.map)m.material=modPlain(m.material.color.getHex());if(m.material&&m.material.isMeshStandardMaterial&&m.geometry&&!m.isSkinnedMesh)m.geometry=softGeo(m.geometry)})}
+// forme più morbide: le normali vengono smussate tra facce quasi allineate (sotto i 38°), mentre gli spigoli netti restano netti.
+// Le parti tonde e sfaccettate (cilindri, raccordi, gusci) diventano lisce; la geometria originale resta intatta per lo stile classico.
+const SOFTG=new Map();function softGeo(g){if(SOFTG.has(g.uuid))return SOFTG.get(g.uuid);let r=g;try{
+ const src=g.index?g.toNonIndexed():g.clone(),P=src.attributes.position,n=P.count;if(n>60000||n%3){SOFTG.set(g.uuid,g);return g}
+ const fn=new Float32Array(n),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),FN=[];
+ for(let i=0;i<n;i+=3){a.fromBufferAttribute(P,i);b.fromBufferAttribute(P,i+1);c.fromBufferAttribute(P,i+2);const f=c.sub(b).cross(a.sub(b)).normalize();FN.push(f.x,f.y,f.z)}
+ const key=i=>Math.round(P.getX(i)*1e3)+'_'+Math.round(P.getY(i)*1e3)+'_'+Math.round(P.getZ(i)*1e3),grp=new Map();for(let i=0;i<n;i++){const k=key(i);(grp.get(k)||grp.set(k,[]).get(k)).push(i)}
+ const N=new Float32Array(n*3),ct=Math.cos(38*Math.PI/180);
+ for(const L of grp.values())for(const i of L){const fi=(i/3|0)*3;let x=0,y=0,z=0;for(const j of L){const fj=(j/3|0)*3;const d=FN[fi]*FN[fj]+FN[fi+1]*FN[fj+1]+FN[fi+2]*FN[fj+2];if(d>=ct){x+=FN[fj];y+=FN[fj+1];z+=FN[fj+2]}}const l=Math.hypot(x,y,z)||1;N[i*3]=x/l;N[i*3+1]=y/l;N[i*3+2]=z/l}
+ src.setAttribute('normal',new THREE.BufferAttribute(N,3));r=src}catch(e){r=g}SOFTG.set(g.uuid,r);return r}
 function P3a(name,pal){const px=PXC&&PXC[name.split('_').pop()],own=px&&name.split('_')[0]+'_'+px.id;if(own&&MODF[own])return MODF[own](pal);const o=P30(name,pal);if(px)try{pxDecor(o,name.split('_')[0],px,pal)}catch(e){console.warn(e)}return o}
 function P30(name,pal){if(MODF[name])return MODF[name](pal);const src=MOD[name];if(!src)return new THREE.Group();const o=src.clone();o.position.set(0,0,0);o.rotation.set(0,0,0);
  o.traverse(m=>{if(m.isMesh)m.material=matFor(m.material.name,pal)});return o}
